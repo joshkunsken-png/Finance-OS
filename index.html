@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fynix F.I.R.E — Josh</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+
+  <!-- Desktop Nav -->
+  <nav class="nav">
+    <div style="display:flex;align-items:center;gap:20px">
+      <div class="logo" style="gap:6px"><svg viewBox="0 0 24 24" width="24" height="24" style="stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round"><path d="M12 2c2 4 1 6 1 8 0 3 2 5 3 6 2-1 3-3 3-5 0 2 1 5-1 7-2 2-5 3-7 3-2 0-5-1-7-3-2-2-1-5-1-7 0 2 1 4 3 5 1-1 3-3 3-6 0-2-1-4 1-8z"/><path d="M12 8c1 1 .5 2 .5 3"/><path d="M10 6c-.5.5-.5 1.5 0 2.5"/><path d="M14 6c.5.5.5 1.5 0 2.5"/></svg> Fynix Financial Planner</div>
+      <div class="tabs">
+        <button class="tab active" onclick="nav('dashboard')">Dashboard</button>
+        <button class="tab" onclick="nav('holdings')">Holdings</button>
+        <button class="tab" onclick="nav('projection')">Projection</button>
+        <button class="tab" onclick="nav('research')">ETF Research</button>
+        <button class="tab" onclick="nav('spending')">Spending</button>
+        <button class="tab" onclick="nav('retirement')">Retirement</button>
+        <button class="tab" onclick="nav('historical')">Historical</button>
+        <button class="tab" onclick="nav('settings')">Settings</button>
+      </div>
+    </div>
+    <div class="nav-r">
+
+      <button class="btn" onclick="toggleDarkMode()">🌓</button>
+      <button class="btn" onclick="fetchLivePrices()">↻ Refresh</button>
+      <button class="btn" onclick="saveManual()">Save</button>
+      <button class="btn" id="maskBtn" onclick="toggleMask()">Hide</button>
+    </div>
+  </nav>
+
+
+  <!-- Mobile Bottom Nav -->
+  <nav class="mob-nav">
+    <div class="mob-nav-inner">
+      <button class="mob-tab active" id="mtab-dashboard" onclick="nav('dashboard')">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+        </svg>
+        Dashboard
+      </button>
+      <button class="mob-tab" id="mtab-holdings" onclick="nav('holdings')">
+        <svg viewBox="0 0 24 24">
+          <line x1="8" y1="6" x2="21" y2="6" />
+          <line x1="8" y1="12" x2="21" y2="12" />
+          <line x1="8" y1="18" x2="21" y2="18" />
+          <circle cx="3" cy="6" r="1.5" />
+          <circle cx="3" cy="12" r="1.5" />
+          <circle cx="3" cy="18" r="1.5" />
+        </svg>
+        Holdings
+      </button>
+      <button class="mob-tab" id="mtab-projection" onclick="nav('projection')">
+        <svg viewBox="0 0 24 24">
+          <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+        </svg>
+        Projection
+      </button>
+      <button class="mob-tab" id="mtab-research" onclick="nav('research')">
+        <svg viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        Research
+      </button>
+      <button class="mob-tab" id="mtab-spending" onclick="nav('spending')">
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="5" width="20" height="14" rx="2" />
+          <line x1="2" y1="10" x2="22" y2="10" />
+        </svg>
+        Spending
+      </button>
+      <button class="mob-tab" id="mtab-historical" onclick="nav('historical')">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 3 9 21 6 12 2 12"/></svg>
+        History
+      </button>
+      <button class="mob-tab" id="mtab-retirement" onclick="nav('retirement')">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="8 12 12 8 16 12" />
+          <line x1="12" y1="8" x2="12" y2="16" />
+        </svg>
+        Retire
+      </button>
+      <button class="mob-tab" id="mtab-settings" onclick="nav('settings')">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        Settings
+      </button>
+    </div>
+  </nav>
+
+
+  <!-- ══ DASHBOARD ══ -->
+  <div class="page active" id="page-dashboard">
+    <div id="gic-alerts"></div>
+
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Total Net Worth</div>
+        <div class="kpi-val maskable" id="k-nw">--</div>
+        <div class="kpi-sub" id="k-nw-sub"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Total Cost Basis</div>
+        <div class="kpi-val maskable" id="k-cost">--</div>
+        <div class="kpi-sub">Amount invested</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Total Gains / Loss</div>
+        <div class="kpi-val maskable" id="k-gain">--</div>
+        <div class="kpi-sub" id="k-gain-sub"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Full FIRE Target</div>
+        <div class="kpi-val maskable" id="k-target">--</div>
+        <div class="kpi-sub" id="k-tgt-sub"></div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Annual Contributions</div>
+        <div class="kpi-val maskable" id="k-contrib">--</div>
+        <div class="kpi-sub">All phases · current year</div>
+      </div>
+    </div>
+
+
+    <!-- FIRE Milestones -->
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">FIRE Milestones</div>
+          <div class="cs" id="fire-sub">Edit targets in Settings</div>
+        </div>
+      </div>
+      <div class="fire-row" id="fire-row"></div>
+    </div>
+
+
+
+
+
+    <!-- Projection chart + account breakdown -->
+    <div class="row2">
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Portfolio Projection</div>
+        </div>
+        <div class="ctrls">
+          <label style="font-size:13px; font-weight:600; margin-right:6px;">Type: <select id="dChartType"
+              onchange="renderDash()"
+              style="width:95px; padding:3px; border:1px solid var(--border2); border-radius:4px; font-size:12px">
+              <option value="bar">Bar</option>
+              <option value="line">Line</option>
+            </select></label>
+          <label style="font-size:13px; font-weight:600; margin-right:10px;">Years: <input type="number" id="dYears"
+              value="30" style="width:60px; padding:4px; border:1px solid var(--border2); border-radius:4px"
+              onchange="renderDash()"></label>
+          <div class="pills" id="sp1">
+            <button class="pill" onclick="setScen(5)">Bear 5%</button>
+            <button class="pill active" onclick="setScen(7)">Avg 7%</button>
+            <button class="pill" onclick="setScen(9)">Bull 9%</button>
+            <button class="pill" onclick="setScen(11)">Raging Bull 11%</button>
+          </div>
+          <label class="tog-wrap">
+            <span class="sw"><input type="checkbox" id="iOn" onchange="renderDash()"><span class="sw-t"></span></span>
+            Show Inflation
+          </label>
+          <label class="tog-wrap" style="margin-left:8px">
+            <span class="sw"><input type="checkbox" id="dCompare" onchange="renderDash()"><span
+                class="sw-t"></span></span>
+            Compare Scenarios
+          </label>
+        </div>
+        <div class="ctrls" style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px">
+          <label
+            style="font-size:12px; font-weight:700; color:var(--t3); text-transform:uppercase; letter-spacing:0.5px">Environment:</label>
+          <label style="font-size:13px; font-weight:600; margin-left:10px;">Age: <input type="number" id="s-age"
+              value="30" style="width:50px; padding:4px; border:1px solid var(--border2); border-radius:4px"
+              oninput="sAndR()"></label>
+          <label style="font-size:13px; font-weight:600; margin-left:14px;">Inflation %: <input type="number" step="0.1"
+              id="s-infl" value="2.0"
+              style="width:60px; padding:4px; border:1px solid var(--border2); border-radius:4px"
+              oninput="sAndR()"></label>
+        </div>
+        <div class="legend" id="dLeg"></div>
+        <div style="position:relative;height:300px"><canvas id="dChart"></canvas></div>
+        <div id="dHover" style="display:none"></div>
+
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Account Breakdown</div>
+        </div>
+        <div id="acct-bd"></div>
+        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:14px">
+          <div class="ch" style="margin-bottom:10px">
+            <div class="ct" style="font-size:13px">Net Worth Snapshots</div>
+            <div style="display:flex;gap:6px">
+              <button class="btn" style="font-size:12px;padding:5px 12px" onclick="takeSnapshot()">+ Today</button>
+              <button class="btn" style="font-size:12px;padding:5px 12px" onclick="addHistoricalSnap()">+
+                Historical</button>
+            </div>
+          </div>
+          <div id="nw-history"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:24px">
+      <div class="ch">
+        <div>
+          <div class="ct">Portfolio Allocation & Rebalancing</div>
+          <div class="cs">Current vs Target weights · Visual heatmap and actionable drift adjustments</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px">
+          <label style="font-size:12px; font-weight:600; color:var(--t3)">Targets:</label>
+          <div class="pills">
+            <button class="pill" onclick="uTgt('equity', 80)">80/15/5</button>
+            <button class="pill" onclick="uTgt('equity', 60)">60/30/10</button>
+            <button class="pill" onclick="uTgt('equity', 100)">100% Equity</button>
+          </div>
+        </div>
+      </div>
+      <!-- Mini KPIs for Allocation -->
+      <div class="alloc-stats-row" id="alloc-stats"></div>
+
+      <div class="alloc-layout">
+        <div class="chart-container" style="flex:1; position:relative; min-height:260px">
+          <canvas id="allocChart"></canvas>
+          <div id="alloc-center-text" class="chart-center-val"></div>
+        </div>
+        <div class="drift-table-wrap">
+          <table class="drift-table">
+            <thead>
+              <tr>
+                <th>Asset Class</th>
+                <th>Current</th>
+                <th>Target</th>
+                <th>Drift</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="alloc-drift-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ HOLDINGS ══ -->
+  <div class="page" id="page-holdings">
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">Equity Holdings</div>
+          <div class="cs" style="display:flex;align-items:center;gap:10px">
+            Prices auto-refresh every 5 min via Yahoo Finance · Read-only
+            <span id="price-feed-status" style="font-size:10px;font-weight:700;letter-spacing:0.3px;padding:2px 8px;border-radius:10px;background:var(--bg3);color:var(--t3)">⟳ Loading…</span>
+          </div>
+        </div>
+        <button class="btn g" onclick="openAddH()">+ Add Position</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Asset / Ticker</th>
+              <th>Account</th>
+              <th>Shares/Units</th>
+              <th>Price</th>
+              <th>Cost Basis</th>
+              <th>Current Value</th>
+              <th>Gain / Loss</th>
+              <th>MER</th>
+              <th>Type</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="hTbody"></tbody>
+        </table>
+      </div>
+      <button class="add-btn" onclick="openAddH()">+ Add Position</button>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">Cash & Fixed Income</div>
+          <div class="cs">GICs, savings, and fixed-return positions</div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Description</th>
+              <th>Account</th>
+              <th>Principal</th>
+              <th>Rate</th>
+              <th>Maturity</th>
+              <th>Value</th>
+              <th>Gain</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="fTbody"></tbody>
+        </table>
+      </div>
+      <button class="add-btn" onclick="openAddF()">+ Add GIC / Cash</button>
+    </div>
+  </div>
+
+
+  <!-- ══ PROJECTION ══ -->
+  <div class="page" id="page-projection">
+    <!-- Contributions moved here -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="ch">
+        <div>
+          <div class="ct">30-Year Stacked Projection</div>
+          <div class="cs">Hover any bar for full year breakdown · Contribution phases applied per year</div>
+        </div>
+      </div>
+      <div class="ctrls">
+        <label class="tog-wrap" style="margin-right:12px">
+          <span class="sw"><input type="checkbox" id="pChartType" onchange="renderProj()"><span class="sw-t"></span></span>
+          Histogram Line
+        </label>
+        <label style="font-size:13px; font-weight:600; margin-right:10px;">Years: <input type="number" id="pYears"
+            value="30" style="width:60px; padding:4px; border:1px solid var(--border2); border-radius:4px"
+            onchange="renderProj()"></label>
+        <div class="pills" id="sp2">
+          <button class="pill" onclick="setScen(5,1)">Bear 5%</button>
+          <button class="pill active" onclick="setScen(7,1)">Avg 7%</button>
+          <button class="pill" onclick="setScen(9,1)">Bull 9%</button>
+          <button class="pill" onclick="setScen(11,1)">Raging Bull 11%</button>
+        </div>
+        <label class="tog-wrap">
+          <span class="sw"><input type="checkbox" id="iOn2" onchange="renderProj()"><span class="sw-t"></span></span>
+          Inflation Impact
+        </label>
+        <label class="tog-wrap" style="margin-left:8px">
+          <span class="sw"><input type="checkbox" id="pCompare" onchange="renderProj()"><span
+              class="sw-t"></span></span>
+          Compare Scenarios
+        </label>
+        <div
+          style="display:flex; align-items:center; gap:12px; margin-left:16px; padding-left:16px; border-left:1px solid var(--border2)">
+          <label class="tog-wrap" style="color:var(--orange,#f59e0b)">
+            <span class="sw"><input type="checkbox" id="pTaxDrag" onchange="uTaxDrag(this.checked)"><span
+                class="sw-t"></span></span>
+            Tax Drag
+          </label>
+          <label style="font-size:12px; font-weight:600; color:var(--t2); display:flex; align-items:center; gap:4px">
+            MTR: <input type="number" id="pMarginalTax" value="25" min="0" max="60" step="1"
+              style="width:48px; padding:3px 6px; border:1px solid var(--border2); border-radius:4px; font-size:12px"
+              onchange="uTaxDrag(document.getElementById('pTaxDrag').checked, +this.value)">%
+          </label>
+        </div>
+        <div
+          style="display:flex; align-items:center; gap:12px; margin-left:16px; padding-left:16px; border-left:1px solid var(--border2)">
+          <label class="tog-wrap" style="color:#8b5cf6">
+            <span class="sw"><input type="checkbox" id="pMonteCarlo" onchange="renderProj()"><span
+                class="sw-t"></span></span>
+            Corridor
+          </label>
+          <span style="font-size:10px; color:var(--t3); max-width:100px; line-height:1.3">300-run MC · ±15% vol</span>
+        </div>
+      </div>
+      <div class="legend" id="pLeg"></div>
+      <div style="position:relative;height:360px"><canvas id="pChart"></canvas></div>
+      <div id="pHover" style="display:none"></div>
+    </div>
+
+    <div class="card" style="margin-bottom:24px">
+      <div class="ch">
+        <div>
+          <div class="ct">Recurring Contributions</div>
+          <div class="cs">Set per-account contribution schedules. All amounts are modeled in CAD.</div>
+        </div>
+        <div style="display:flex; gap:16px; align-items:center">
+          <div class="tot-recur-lbl" id="totRecurValue">Total: $0/yr</div>
+          <button class="btn" onclick="addRecurRow()" style="font-size:11px; padding:4px 10px">+ Add Phase</button>
+        </div>
+      </div>
+      <div id="cGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Year-by-Year Table</div>
+      </div>
+      <div class="ptbl">
+        <table>
+          <thead>
+            <tr>
+              <th>Year</th>
+              <th>Age</th>
+              <th>Contrib. (yr)</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Inflation Loss</th>
+              <th>Nominal Total</th>
+              <th>Real Value</th>
+              <th>FIRE %</th>
+            </tr>
+          </thead>
+          <tbody id="pTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ══ RESEARCH ══ -->
+  <div class="page" id="page-research">
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">Top 100 Canadian-Listed ETFs for Long-Term Investors</div>
+          <div class="cs">Momentum-ranked by signal score · Live prices via Yahoo Finance · Refreshes on demand ·
+            <strong>For informational purposes only — not financial advice</strong></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="pstatus">
+            <div class="pdot" id="rDot"></div><span id="rTxt">Not loaded</span>
+          </div>
+          <button class="btn g" onclick="loadResearch(true)" id="rRefreshBtn">⟳ Refresh Analysis</button>
+        </div>
+      </div>
+      <div id="research-content">
+        <div style="text-align:center;padding:48px 0;color:var(--t3)">
+          <div style="font-size:32px;margin-bottom:12px">📊</div>
+          <div style="font-size:15px;font-weight:600;color:var(--t1);margin-bottom:8px">ETF Research not loaded yet
+          </div>
+          <div style="font-size:13px;margin-bottom:20px">Click Refresh Analysis to generate the current top 25 Canadian
+            ETF analysis</div>
+          <button class="btn g" onclick="loadResearch(true)" style="margin:0 auto">⟳ Load ETF Analysis</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ SPENDING ══ -->
+  <div class="page" id="page-spending">
+    <!-- Chart Card -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="ch">
+        <div>
+          <div class="ct">Monthly Spending Breakdown</div>
+          <div class="cs">Visualizes aggregate spending and category composition per month</div>
+        </div>
+      </div>
+      <div style="position:relative;height:350px">
+        <canvas id="spendingChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="card">
+      <div class="ch">
+        <div>
+          <div class="ct">Tracked Transactions</div>
+          <div class="cs">Add, edit, or remove expense entries</div>
+        </div>
+        <button class="btn g" onclick="openAddSpend()">+ Add Spending</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount ($)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="spend-tbody"></tbody>
+        </table>
+      </div>
+      <button class="add-btn" onclick="openAddSpend()">+ Add Spending</button>
+    </div>
+  </div>
+
+
+  <!-- ══ RETIREMENT (EXPANDED TAX SIMULATOR) ══ -->
+  <div class="page" id="page-retirement">
+    <!-- Retirement Sub-Navigation Tabs -->
+    <div style="display:flex; gap:4px; margin-bottom:16px; border-bottom:1px solid var(--border); padding:0 0 0 0; overflow-x:auto">
+      <button class="tab" id="rtab-inputs" onclick="retirementNav('inputs')" style="border:none; border-bottom:2px solid transparent; padding:12px 16px; font-size:13px; background:transparent; cursor:pointer"
+        onmouseover="this.style.borderColor='var(--border)'" onmouseout="if(this.id !== currentRTab + '-rtab-inputs') this.style.borderColor='transparent'">Inputs</button>
+      <button class="tab" id="rtab-projection" onclick="retirementNav('projection')" style="border:none; border-bottom:2px solid transparent; padding:12px 16px; font-size:13px; background:transparent; cursor:pointer"
+        onmouseover="this.style.borderColor='var(--border)'" onmouseout="if(this.id !== currentRTab + '-rtab-projection') this.style.borderColor='transparent'">Projection</button>
+    </div>
+
+
+    <!-- INPUTS TAB -->
+    <div id="rtab-inputs-content" class="retirement-tab-content active">
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Personal & Account Setup</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:16px" id="r-personal-inputs">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <div class="ch">
+          <div class="ct">Income Sources</div>
+        </div>
+        <div id="r-income-inputs" style="display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-top:16px">
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <div class="ch">
+          <div class="ct">Global Settings</div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px">
+          <label>
+            <div style="font-size:12px; font-weight:700; color:var(--t2); margin-bottom:4px">Tax Province</div>
+            <select id="r-province" onchange="updateRetirementCalc()" style="width:100%; padding:6px; border:1px solid var(--border2); border-radius:4px">
+              <option value="ON">Ontario</option>
+              <option value="BC">British Columbia</option>
+              <option value="AB">Alberta</option>
+              <option value="QC">Quebec</option>
+              <option value="MB">Manitoba</option>
+            </select>
+          </label>
+          <label>
+            <div style="font-size:12px; font-weight:700; color:var(--t2); margin-bottom:4px">Investment Return Rate (%)</div>
+            <input type="number" id="r-return-rate" value="7" step="0.1" onchange="updateRetirementCalc()" style="width:100%; padding:6px; border:1px solid var(--border2); border-radius:4px">
+          </label>
+          <label>
+            <div style="font-size:12px; font-weight:700; color:var(--t2); margin-bottom:4px">Inflation Rate (%)</div>
+            <input type="number" id="r-inflation-rate" value="2" step="0.1" onchange="updateRetirementCalc()" style="width:100%; padding:6px; border:1px solid var(--border2); border-radius:4px">
+          </label>
+          <label>
+            <div style="font-size:12px; font-weight:700; color:var(--t2); margin-bottom:4px">End Age (Life Expectancy)</div>
+            <input type="number" id="r-end-age" value="95" onchange="updateRetirementCalc()" style="width:100%; padding:6px; border:1px solid var(--border2); border-radius:4px">
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTION TAB -->
+    <div id="rtab-projection-content" class="retirement-tab-content" style="display:none">
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Net Worth Trajectory</div>
+        </div>
+        <div style="position:relative;height:300px"><canvas id="rNetWorthChart"></canvas></div>
+      </div>
+
+      <div class="card" style="margin-top:24px">
+        <div class="ch">
+          <div class="ct">Year-by-Year Projection</div>
+        </div>
+        <div class="ptbl" style="overflow-x:auto; max-height:600px">
+          <table>
+            <thead>
+              <tr>
+                <th>Age</th>
+                <th>Year</th>
+                <th colspan="2" style="text-align:center; border-right:1px solid var(--border)">Person A</th>
+                <th colspan="2" style="text-align:center; border-right:1px solid var(--border)">Person B</th>
+                <th>Total Withdrawn</th>
+                <th>Total Portfolio</th>
+              </tr>
+              <tr>
+                <th></th>
+                <th></th>
+                <th>Income</th>
+                <th style="border-right:1px solid var(--border)">Tax</th>
+                <th>Income</th>
+                <th style="border-right:1px solid var(--border)">Tax</th>
+                <th></th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="rProjectionTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+
+  <!-- ══ HISTORICAL ══ -->
+  <div class="page" id="page-historical">
+
+    <!-- KPI Row -->
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-lbl">Current Net Worth</div>
+        <div class="kpi-val maskable" id="hist-nw">--</div>
+        <div class="kpi-sub" id="hist-nw-sub">Live portfolio value</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Month-over-Month</div>
+        <div class="kpi-val" id="hist-mom">--</div>
+        <div class="kpi-sub" id="hist-mom-sub">vs. prior month snapshot</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Year-over-Year</div>
+        <div class="kpi-val" id="hist-yoy">--</div>
+        <div class="kpi-sub" id="hist-yoy-sub">vs. 12 months ago</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">vs. S&amp;P 500 Benchmark</div>
+        <div class="kpi-val" id="hist-bench">--</div>
+        <div class="kpi-sub" id="hist-bench-sub">Since first snapshot</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-lbl">Total Growth</div>
+        <div class="kpi-val" id="hist-total-growth">--</div>
+        <div class="kpi-sub" id="hist-total-growth-sub">Since baseline</div>
+      </div>
+    </div>
+
+    <!-- Main Chart -->
+    <div class="card" style="margin-top:24px">
+      <div class="ch">
+        <div>
+          <div class="ct">Net Worth vs. Market Benchmark</div>
+          <div class="cs">Your snapshots vs. S&amp;P 500–style index (CAD). Benchmark is indexed to your starting value.</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="pills" id="hist-pills">
+            <button class="pill active" onclick="setHistPeriod('all')">All</button>
+            <button class="pill" onclick="setHistPeriod('1y')">1Y</button>
+            <button class="pill" onclick="setHistPeriod('2y')">2Y</button>
+          </div>
+        </div>
+      </div>
+      <div id="hist-legend"></div>
+      <div style="position:relative;height:340px"><canvas id="histChart"></canvas></div>
+    </div>
+
+    <!-- Insights + Table -->
+    <div class="row2" style="margin-top:24px">
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Key Insights</div>
+          <div class="cs">Auto-generated from your snapshot history</div>
+        </div>
+        <div id="hist-insights"></div>
+      </div>
+      <div class="card">
+        <div class="ch">
+          <div class="ct">Period-by-Period Changes</div>
+          <div class="cs">Each snapshot vs. previous · Alpha = your return minus benchmark</div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Net Worth</th>
+                <th>Change</th>
+                <th>Change %</th>
+                <th>Benchmark %</th>
+                <th>Alpha</th>
+              </tr>
+            </thead>
+            <tbody id="hist-tbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px;display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" style="font-size:12px" onclick="takeSnapshot()">+ Snapshot Today</button>
+          <button class="btn" style="font-size:12px" onclick="addHistoricalSnap()">+ Historical Entry</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ══ SETTINGS ══ -->
+  <div class="page" id="page-settings">
+    <div class="card">
+      <div class="ch">
+        <div class="ct">Data Management</div>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <button class="btn" onclick="exportD()">⬇ Export Excel</button>
+        <button class="btn" onclick="document.getElementById('impF').click()">⬆ Import Excel</button>
+        <input type="file" id="impF" accept=".xlsx,.csv" style="display:none" onchange="importD(event)">
+        <button class="btn" style="color:var(--red);border-color:var(--red)" onclick="resetAll()">✕ Reset All</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modals -->
+  <div class="mo" id="mH">
+    <div class="modal">
+      <h3 id="mHtitle">Add Position</h3>
+      <label>Ticker / Name</label><input id="mh-ticker" placeholder="e.g. VSP.TO">
+      <label>Account</label>
+      <select id="mh-acct">
+        <option>TFSA</option>
+        <option>FHSA</option>
+        <option>RRSP</option>
+        <option>Non-Registered</option>
+        <option>Crypto</option>
+        <option>Other</option>
+      </select>
+      <label>Shares</label><input type="number" id="mh-shares">
+      <label>Cost Basis ($)</label><input type="number" id="mh-cost">
+      <!-- Price input removed: price is now always auto-fetched -->
+      <label>Purchase Date (for CAGR)</label><input type="date" id="mh-date">
+      <label>MER (%)</label><input type="number" id="mh-mer" step="0.01">
+      <label>Type</label><select id="mh-type">
+        <option>ETF</option>
+        <option>Stock</option>
+        <option>Crypto</option>
+        <option>Other</option>
+      </select>
+      <div class="mbtns"><button class="mcancel" onclick="cModal('mH')">Cancel</button><button class="msave"
+          onclick="saveH()">Save</button></div>
+    </div>
+  </div>
+  <div class="mo" id="mF">
+    <div class="modal">
+      <h3>Add GIC / Cash Position</h3>
+      <label>Description</label><input id="mf-desc" placeholder="e.g. GIC — Scotia Non-Reg">
+      <label>Account</label>
+      <select id="mf-acct">
+        <option>TFSA</option>
+        <option>FHSA</option>
+        <option>RRSP</option>
+        <option selected>Non-Registered</option>
+        <option>Other</option>
+      </select>
+      <label>Principal ($)</label><input type="number" id="mf-prin">
+      <label>Annual Rate (%)</label><input type="number" id="mf-rate">
+      <label>Current / Maturity Value ($)</label><input type="number" id="mf-val">
+      <label>Maturity Date</label><input type="date" id="mf-mat">
+      <div class="mbtns"><button class="mcancel" onclick="cModal('mF')">Cancel</button><button class="msave"
+          onclick="saveF()">Save</button></div>
+    </div>
+  </div>
+  <div class="mo" id="mSnap">
+    <div class="modal">
+      <h3>Edit Snapshot</h3>
+      <input type="hidden" id="ms-id">
+      <label>Date</label><input type="date" id="ms-date">
+      <label>Net Worth ($)</label><input type="number" id="ms-val" placeholder="143000">
+      <div class="mbtns"><button class="mcancel" onclick="cModal('mSnap')">Cancel</button><button class="msave"
+          onclick="saveSnap()">Save</button></div>
+    </div>
+  </div>
+  
+  <div class="mo" id="mSpend">
+    <div class="modal">
+      <h3>Add Spending</h3>
+      <label>Date</label><input type="date" id="msp-date">
+      <label>Description (What I bought)</label><input type="text" id="msp-desc" placeholder="e.g. Groceries">
+      <label>Category</label>
+      <select id="msp-cat">
+        <option>Groceries</option>
+        <option>Housing</option>
+        <option>Transport</option>
+        <option>Entertainment</option>
+        <option>Dining</option>
+        <option>Utilities</option>
+        <option>Health</option>
+        <option>Other</option>
+      </select>
+      <label>Amount ($)</label><input type="number" step="0.01" id="msp-amt">
+      <div class="mbtns"><button class="mcancel" onclick="cModal('mSpend')">Cancel</button><button class="msave"
+          onclick="saveSpend()">Save</button></div>
+    </div>
+  </div>
+  <!-- ETF Detail Modal -->
+  <div class="mo" id="etfMo">
+    <div class="modal etf-modal">
+      <div class="etf-mo-head">
+        <div>
+          <h2 id="emo-ticker"
+            style="font-family:'DM Mono',monospace; font-weight:800; color:var(--t0); margin-bottom:4px">SYMBOL</h2>
+          <div id="emo-name" style="font-size:14px; color:var(--t2)">ETF Name</div>
+        </div>
+        <button class="ci-del" onclick="closeETFMo()">✕</button>
+      </div>
+
+      <div class="etf-mo-chart-box">
+        <div class="etf-mo-chart-info">
+          <div class="etf-time-pills" id="etfPills">
+            <button class="etf-pill" onclick="changeETFTimeframe('3M')">3M</button>
+            <button class="etf-pill" onclick="changeETFTimeframe('6M')">6M</button>
+            <button class="etf-pill active" onclick="changeETFTimeframe('1Y')">1Y</button>
+            <button class="etf-pill" onclick="changeETFTimeframe('2Y')">2Y</button>
+            <button class="etf-pill" onclick="changeETFTimeframe('5Y')">5Y</button>
+            <button class="etf-pill" onclick="changeETFTimeframe('10Y')">10Y</button>
+          </div>
+          <div id="emo-growth" class="mono font-bold">+0.00%</div>
+        </div>
+        <canvas id="etfChart"></canvas>
+      </div>
+
+      <div class="etf-mo-grid">
+        <div class="etf-mo-stat">
+          <label>Current Price</label>
+          <div id="emo-price">$0.00</div>
+        </div>
+        <div class="etf-mo-stat">
+          <label>Dividend Yield</label>
+          <div id="emo-div" style="color:var(--green)">0.00%</div>
+        </div>
+        <div class="etf-mo-stat">
+          <label>Distribution</label>
+          <div id="emo-freq">Quarterly</div>
+        </div>
+        <div class="etf-mo-stat">
+          <label>Risk Rating</label>
+          <div id="emo-risk">Medium</div>
+        </div>
+      </div>
+
+      <div class="etf-mo-desc" id="emo-desc">Analysis description goes here...</div>
+      <div class="mbtns">
+        <button class="msave" onclick="closeETFMo()" style="width:100%; height:44px; font-size:14px">Close
+          Analysis</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+  <script src="etf-data.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
